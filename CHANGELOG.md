@@ -39,11 +39,13 @@ First public release.
   scenario) as numpy-only policies, downloaded on first use, checked against SHA-256 hashes and
   cached. A team plays on its own (`team.act(observations)`) or as teammates in a `HumanSession`,
   and `team.make_env()` rebuilds the exact scenario it was trained in.
-- Continuous integration on Linux and macOS with Python 3.10 to 3.13, the oldest supported
+- Continuous integration on Linux and macOS with Python 3.10 to 3.15, the oldest supported
   dependency versions and a base install without rendering, and a release workflow that publishes
   to PyPI with trusted publishing.
 - Documentation site: scenario pages generated from the registered configurations, guides,
   the human-agent teaming toolkit and its log format, benchmark results and the API reference.
+  Every scenario page says what the scenario tests, what removing each agent costs and which
+  settings change it, and the benchmark page shows the interdependence ablation.
 - Benchmark reproduction: `benchmark/requirements.txt` with the exact library versions behind
   the published results, `package_runs.py` to check and package the runs for archiving, and the
   interdependence ablation in the committed summary.

@@ -48,6 +48,23 @@ The `_comm`, `_full_vision` and `_blind` rows are hypothesis tests that change o
 scenario: a message channel for Specialists, full vision for the agent that lacks it, and no
 knowledge of stag toxicity in Toxic stag.
 
+## Interdependence
+
+Does each scenario need every agent? The scripted team plays each scenario on the evaluation
+seeds, then once more with each agent in turn standing still while the others plan for the team
+they have left. The drop in team return is how much the scenario depends on that agent: 100
+episodes each, with 95% confidence intervals.
+
+The scripted team reads the true state, so this measures who is needed to *capture* what, not who
+is needed to *see* what. That is why removing the UAV in Military or the toxicity-aware hunter in
+Toxic stag costs the scripted team nothing. How much information matters to trained teams is what
+the variants above measure: `_full_vision` gives the short-sighted agent the whole board, and
+`_blind` takes away the knowledge of which stags are toxic.
+
+??? info "Team return without each agent"
+
+    --8<-- "benchmark/results/summary/interdependence.md"
+
 ## Learning curves
 
 IQM of the evaluation score over training, with 95% bootstrap intervals.

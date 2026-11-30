@@ -16,6 +16,7 @@ trained teams (protocol.py: specialists_full_vision, toxic_stag_blind, military_
 Usage:
     python benchmark/interdependence.py                 # all main scenarios
     python benchmark/interdependence.py --episodes 100 --scenarios toxic_stag raid
+    python benchmark/interdependence.py --markdown-only # rebuild interdependence.md from the csv
 """
 
 import argparse
@@ -77,12 +78,35 @@ def ablate(scenario, episodes):
     return rows
 
 
+def write_markdown(csv_path):
+    """Write the csv next to it as a markdown table, for the docs' benchmark page."""
+    md = ["| Scenario | Team | Team return [95% CI] | Drop vs full team |", "|---|---|---|---|"]
+    previous = None
+    with open(csv_path, newline="") as f:
+        for row in csv.DictReader(f):
+            mean, ci, drop = float(row["team_return_mean"]), float(row["ci95"]), float(row["drop_vs_full"])
+            scenario = row["scenario"] if row["scenario"] != previous else ""
+            previous = row["scenario"]
+            team = {"greedy team": "full scripted team", "all random": "random team"}.get(
+                row["condition"], row["condition"].replace("without ", "without `") + "`"
+            )
+            shown = "-" if row["condition"] == "greedy team" else f"{round(drop * 100)}%"  # an int, so never "-0%"
+            md.append(f"| {scenario} | {team} | {mean:.1f} [{mean - ci:.1f}, {mean + ci:.1f}] | {shown} |")
+    md_path = Path(csv_path).with_suffix(".md")
+    md_path.write_text("\n".join(md) + "\n")
+    return md_path
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--episodes", type=int, default=100)
     parser.add_argument("--scenarios", nargs="+", default=MAIN_SCENARIOS, choices=list(SCENARIOS))
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--markdown-only", action="store_true", help="only rebuild the markdown table from the csv")
     args = parser.parse_args()
+    if args.markdown_only:
+        print(f"Saved {write_markdown(args.output)}")
+        return
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     csv_path = args.output
@@ -98,7 +122,7 @@ def main():
             for condition, agent, mean, ci, drop in results[scenario]:
                 writer.writerow([scenario, condition, agent, f"{mean:.3f}", f"{ci:.3f}", f"{drop:.4f}"])
                 print(f"{condition:34s} {mean:9.2f} ± {ci:6.2f} {drop:8.1%}")
-    print(f"\nSaved {csv_path}")
+    print(f"\nSaved {csv_path} and {write_markdown(csv_path)}")
 
 
 if __name__ == "__main__":

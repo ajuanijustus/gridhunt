@@ -16,7 +16,7 @@ protocol, the baselines, the analysis scripts and the results. It is not part of
 | [`interdependence.py`](interdependence.py) | Does each scenario need every agent? (scripted-team ablation) |
 | [`aggregate.py`](aggregate.py) | Tables, learning curves and cross-scenario statistics |
 | [`export_zoo.py`](export_zoo.py) | Export trained teams for `gridhunt.zoo`, checked against the PyTorch models |
-| [`package_runs.py`](package_runs.py) | Package the runs and the zoo for the Zenodo deposit |
+| [`package_runs.py`](package_runs.py) | Package the runs for the Zenodo deposit (optionally with the zoo) |
 | [`requirements.txt`](requirements.txt) | Exact library versions behind the published results |
 | [`slurm/`](slurm/) | Job list generator and SLURM scripts for any cluster |
 | [`results/`](results/) | Reference scores and the summary tables and figures |
@@ -35,7 +35,7 @@ Per-scenario scores are in [`results/summary/final_scores.md`](results/summary/f
 (also as CSV and LaTeX), learning curves in [`results/summary/curves/`](results/summary/curves),
 probabilities of improvement in `probability_of_improvement.csv`, prey captured per episode in
 `behaviour.csv`, plateau points in `budgets.csv` and the interdependence ablation in
-`interdependence.csv`.
+[`interdependence.md`](results/summary/interdependence.md) (and `.csv`).
 
 Things to know when reading them:
 
@@ -171,7 +171,9 @@ scenario was still improving at the end of the pilot.
 ### From the published runs
 
 The 720 runs (evaluations, training curves and final weights) are archived on Zenodo as
-`gridhunt-benchmark-runs.tar.gz`, together with the zoo models. To rebuild the tables from them:
+`gridhunt-benchmark-runs.tar.gz`. The zoo models are not part of that deposit: they are on the
+[`zoo-v1`](https://github.com/ajuanijustus/gridhunt/releases/tag/zoo-v1) GitHub release (see below).
+To rebuild the tables from the runs:
 
 ```bash
 tar -xzf gridhunt-benchmark-runs.tar.gz
@@ -195,7 +197,9 @@ benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl z
 ```
 
 It writes the `.npz` files, `registry.json` (copied to `src/gridhunt/zoo/registry.json`) and
-`VERIFICATION.md`.
+`VERIFICATION.md`. The published files, all three kinds, are on the
+[`zoo-v1`](https://github.com/ajuanijustus/gridhunt/releases/tag/zoo-v1) GitHub release, which is where
+`gridhunt.zoo` downloads them from.
 
 ## Earlier RLlib pipeline
 
