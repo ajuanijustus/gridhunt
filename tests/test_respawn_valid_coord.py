@@ -65,7 +65,7 @@ def test_pig_chase_observation_after_capture_matches_reset_positions(env_pig):
     env_pig.predators["predator_0"].position = pig
     env_pig.predators["predator_1"].position = pig
     obs, _, _, _, infos = env_pig.step({"predator_0": 0, "predator_1": 0})
-    assert infos["__common__"]["team_reward"] > 0
+    assert next(iter(infos.values()))["team_reward"] > 0
     grids = 4 * 81  # predator_0, predator_1, pig, obstacles on the 9x9 board
     for agent in obs:
         np.testing.assert_array_equal(obs[agent][:grids], start[agent][:grids])

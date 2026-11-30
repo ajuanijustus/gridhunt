@@ -55,6 +55,13 @@ First public release.
   episodes.
 
 ### Changed
+- Team information (`team_reward`, `captures`, `prey_positions`, Raid's trap events and the
+  communication channel's `messages`) is now in every agent's info instead of under an extra
+  `infos["__common__"]` key, so `infos` has exactly one entry per agent as PettingZoo expects.
+  Environments converted with `parallel_to_aec` now pass PettingZoo's AEC API test, which the extra
+  key made fail. With `use_action_mask=True` each agent's mask is in `infos[agent]["action_mask"]`
+  (int8, also after `reset`) instead of `infos["__common__"]["action_masks"]`. Benchmark results
+  are unaffected.
 - The SLURM scripts work on any cluster: its account, log folder and environment set-up live in
   `benchmark/slurm/cluster.env`, and scripts are submitted through `benchmark/slurm/submit.sh`.
 - The benchmark documentation is now `benchmark/README.md`.

@@ -40,8 +40,9 @@ reward and clipped to [-1, 1]; the last action is a one-hot vector of length 5.
 | `"agent_centric"` | a one-hot code of the agent's role (8 values). Roles are predator and trainable prey unless `agent_role_map` assigns them, for example `{"scouts": ["scout_0"], "bruisers": ["bruiser_0"]}` |
 | `"action_mask"` | 5 values: whether each action moves the agent (stay is always valid) |
 
-With `use_action_mask=True` the same masks are also reported in
-`infos["__common__"]["action_masks"]`, and `env.action_mask(agent_id)` returns one on demand. A mask
+With `use_action_mask=True` each agent's mask is also reported in `infos[agent]["action_mask"]`,
+after `reset` and every step, as `int8` values so that `env.action_space(agent).sample(mask)`
+accepts it; `env.action_mask(agent_id)` returns one (as `float32`) on demand. A mask
 follows the movement rules: the grid edges, impassable terrain, the agent's terrain restrictions and
 immunity, and its speed. Terrain that blocks a move only with some probability counts as reachable.
 

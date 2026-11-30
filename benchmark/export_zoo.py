@@ -128,7 +128,7 @@ def verify(path, learner, final, episodes):
         total = 0.0
         while env.agents:
             observations, _, _, _, infos = env.step(team.act(observations, greedy=greedy))
-            total += infos["__common__"]["team_reward"]
+            total += next(iter(infos.values()))["team_reward"]  # the same in every agent's info
         return total
 
     # 2. Greedy replay of the evaluation episodes

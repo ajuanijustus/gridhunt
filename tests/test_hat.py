@@ -459,8 +459,8 @@ def test_greedy_teams_follow_their_prey_preferences():
         kinds, team_return = [], 0.0
         while env.agents:
             _, _, _, _, infos = env.step({a: policy(None, a, env) for a in env.agents})
-            kinds += [c["type"] for c in infos["__common__"]["captures"]]
-            team_return += infos["__common__"]["team_reward"]
+            kinds += [c["type"] for c in next(iter(infos.values()))["captures"]]
+            team_return += next(iter(infos.values()))["team_reward"]
         return kinds.count("hare"), kinds.count("stag"), team_return
 
     hares, stags, _ = captures(GreedyPolicy(prey_types=("hare",)), 0.0)

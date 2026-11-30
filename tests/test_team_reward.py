@@ -1,11 +1,12 @@
 """
 Reward modes: "individual" (only predators on a captured prey are rewarded) and
 "team" (every predator receives the team reward). In both modes
-infos["__common__"]["team_reward"] counts each capture once.
+every agent's infos[agent_id]["team_reward"] counts each capture once.
 """
 
 import random
 
+import numpy as np
 import pytest
 
 import gridhunt
@@ -32,7 +33,7 @@ def test_joint_stag_capture(reward_mode):
     env = _classic(reward_mode, {"predator_0": (2, 2), "predator_1": (2, 2)}, {**PREY_AWAY, "stag_0": (2, 2)})
     _, rewards, _, _, infos = env.step({a: STILL for a in env.possible_agents})
     assert rewards == {"predator_0": 5, "predator_1": 5}
-    assert infos["__common__"]["team_reward"] == 5  # one capture, counted once
+    assert next(iter(infos.values()))["team_reward"] == 5  # one capture, counted once
 
 
 @pytest.mark.parametrize("reward_mode,expected", [
@@ -43,7 +44,7 @@ def test_solo_hare_capture(reward_mode, expected):
     env = _classic(reward_mode, {"predator_0": (2, 2), "predator_1": (0, 0)}, {**PREY_AWAY, "hare_0": (2, 2)})
     _, rewards, _, _, infos = env.step({a: STILL for a in env.possible_agents})
     assert rewards == expected
-    assert infos["__common__"]["team_reward"] == 1
+    assert next(iter(infos.values()))["team_reward"] == 1
 
 
 @pytest.mark.parametrize("reward_mode", ["individual", "team"])
@@ -51,7 +52,7 @@ def test_overcrowded_hare_counted_once(reward_mode):
     env = _classic(reward_mode, {"predator_0": (2, 2), "predator_1": (2, 2)}, {**PREY_AWAY, "hare_0": (2, 2)})
     _, rewards, _, _, infos = env.step({a: STILL for a in env.possible_agents})
     assert rewards == {"predator_0": 0.5, "predator_1": 0.5}  # reward 1 minus overcrowding penalty 0.5
-    assert infos["__common__"]["team_reward"] == 0.5
+    assert next(iter(infos.values()))["team_reward"] == 0.5
 
 
 def test_zero_power_agent_rewarded_in_team_mode():
@@ -61,7 +62,7 @@ def test_zero_power_agent_rewarded_in_team_mode():
     rng = random.Random(0)
     for _ in range(3000):
         _, rewards, _, _, infos = env.step({a: rng.randrange(5) for a in env.possible_agents})
-        assert rewards["uav_0"] == rewards["ground_vehicle_0"] == infos["__common__"]["team_reward"]
+        assert rewards["uav_0"] == rewards["ground_vehicle_0"] == next(iter(infos.values()))["team_reward"]
         if not env.agents:
             env.reset()
 
@@ -74,7 +75,7 @@ def test_score_is_sum_of_team_rewards(reward_mode):
     total = 0
     for _ in range(500):
         _, _, _, _, infos = env.step({a: rng.randrange(5) for a in env.possible_agents})
-        total += infos["__common__"]["team_reward"]
+        total += next(iter(infos.values()))["team_reward"]
     assert env.score == pytest.approx(total)
 
 
@@ -100,8 +101,25 @@ def test_observations_within_declared_space(name, reward_mode):
 def test_capture_records():
     env = _classic("team", {"predator_0": (2, 2), "predator_1": (2, 2)}, {**PREY_AWAY, "stag_0": (2, 2)})
     _, _, _, _, infos = env.step({a: STILL for a in env.possible_agents})
-    assert infos["__common__"]["captures"] == [
+    assert next(iter(infos.values()))["captures"] == [
         {"prey": "stag_0", "type": "stag", "toxic": False, "overcrowded": False}
     ]
     _, _, _, _, infos = env.step({a: STILL for a in env.possible_agents})
-    assert infos["__common__"]["captures"] == [] or infos["__common__"]["captures"][0]["prey"] != "stag_0"
+    assert next(iter(infos.values()))["captures"] == [] or next(iter(infos.values()))["captures"][0]["prey"] != "stag_0"
+
+
+def test_team_information_is_in_every_agents_info_and_nowhere_else():
+    env = gridhunt.make("GridHunt-Raid-v0", use_action_mask=True)
+    _, infos = env.reset(seed=0)
+    assert set(infos) == set(env.possible_agents)
+    for agent, info in infos.items():
+        assert set(info) >= {"prey_positions", "action_mask"}
+        assert info["action_mask"].dtype == np.int8
+        np.testing.assert_array_equal(info["action_mask"], env.action_mask(agent))
+    for _ in range(50):
+        _, _, _, _, infos = env.step({agent: env.action_space(agent).sample() for agent in env.agents})
+        assert set(infos) == set(env.possible_agents)
+        first = infos[env.possible_agents[0]]
+        for info in infos.values():
+            for key in ("team_reward", "captures", "prey_positions"):
+                assert info[key] == first[key]

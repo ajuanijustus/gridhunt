@@ -53,8 +53,8 @@ Things to know when reading them:
 ## Protocol
 
 - **Reward:** `reward_mode="team"`, so every predator receives the team reward. The metric is the
-  **team return**, the sum of `infos["__common__"]["team_reward"]` over an episode, with each capture
-  counted once.
+  **team return**, the sum of `infos[agent]["team_reward"]` (the same for every agent) over an
+  episode, with each capture counted once.
 - **Episodes:** 200 steps (Swarm 300). Prey are not trainable. They are static, except in Specialists,
   where they flee the nearest predator.
 - **Observations:** each scenario's default, except Raid and Swarm, which use `flat_coords`

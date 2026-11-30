@@ -33,5 +33,5 @@ def run_episode(env, policies, seed):
     while env.agents:
         actions = {agent: policies[agent].act(env, agent) for agent in env.possible_agents}
         _, _, _, _, infos = env.step(actions)
-        total += infos["__common__"]["team_reward"]
+        total += next(iter(infos.values()))["team_reward"]  # the same in every agent's info
     return total

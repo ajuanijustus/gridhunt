@@ -46,8 +46,9 @@ class VecEnv:
             obs, reward, _, _, infos = env.step({a: int(actions[a][i]) for a in self.agents})
             for agent in self.agents:
                 rewards[agent][i] = reward[agent]
-            team_rewards[i] = infos["__common__"]["team_reward"]
-            captures.extend(infos["__common__"]["captures"])
+            team = next(iter(infos.values()))  # team information is the same in every agent's info
+            team_rewards[i] = team["team_reward"]
+            captures.extend(team["captures"])
             self._episode_returns[i] += team_rewards[i]
             final_observations.append(obs)
             final_states.append(env.state())

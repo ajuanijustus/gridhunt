@@ -46,7 +46,7 @@ class GridHunt(ParallelEnv):
         terrain_config: terrain types with passability, speed and generation settings.
         observation_encoders: extra features appended to observations: ``"agent_centric"``
             and/or ``"action_mask"``.
-        use_action_mask: report each agent's valid moves in ``infos["__common__"]["action_masks"]``.
+        use_action_mask: report each agent's valid moves in ``infos[agent_id]["action_mask"]`` (int8).
         agent_role_map: ``{role: [agent ids]}`` for the ``agent_centric`` encoder (default: predator
             and trainable prey roles).
         encoder_order: order in which the observation encoders are appended.
@@ -374,11 +374,8 @@ class GridHunt(ParallelEnv):
                     entity.position = cells.pop()
         observations = self.get_observations()
         infos = {agent_id: {} for agent_id in self._agent_ids}
-        infos["__common__"] = {
-            "prey_positions": {
-                prey_id: prey_item.position for prey_id, prey_item in self.prey.items()
-            }
-        }
+        self._add_shared_info(infos, prey_positions=self._prey_positions())
+        self._add_action_masks(infos)
 
         return observations, infos
 
@@ -468,25 +465,33 @@ class GridHunt(ParallelEnv):
                 self.action_for_one_hot_encoding[agent_id] = actions[agent_id]
 
         observations = self.get_observations()
-
-        action_masks = None
-        if self.use_action_mask:
-            action_masks = {agent_id: self.action_mask(agent_id) for agent_id in self._agent_ids}
-
-        infos["__common__"] = {
-            "prey_positions": {
-                prey_id: prey_item.position for prey_id, prey_item in self.prey.items()
-            }
-        }
-
-        if action_masks:
-            infos["__common__"]["action_masks"] = action_masks
-
-        infos["__common__"]["team_reward"] = team_reward
-        infos["__common__"]["captures"] = captures
+        self._add_shared_info(
+            infos, prey_positions=self._prey_positions(), team_reward=team_reward, captures=captures
+        )
+        self._add_action_masks(infos)
         self.score += team_reward
 
         return observations, rewards, terminations, truncations, infos
+
+    def _prey_positions(self):
+        return {prey_id: prey_item.position for prey_id, prey_item in self.prey.items()}
+
+    @staticmethod
+    def _add_shared_info(infos, **values):
+        """Put team-level information in every agent's info.
+
+        PettingZoo expects the keys of ``infos`` to be agent ids only, so information about the
+        whole team (``team_reward``, ``captures``, ``prey_positions``) is repeated in each agent's
+        info rather than kept under a key of its own.
+        """
+        for info in infos.values():
+            info.update(values)
+
+    def _add_action_masks(self, infos):
+        """``infos[agent_id]["action_mask"]`` as int8, the form ``action_space(agent).sample(mask)`` takes."""
+        if self.use_action_mask:
+            for agent_id, info in infos.items():
+                info["action_mask"] = self.action_mask(agent_id).astype(np.int8)
 
     @functools.cache
     def action_space(self, agent):

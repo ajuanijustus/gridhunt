@@ -7,7 +7,7 @@ the benchmark only overrides what is listed here, identically for every algorith
 - reward_mode = "team": every predator receives the team reward, so cooperative
   methods (MAPPO, HAPPO) are used as intended and zero-capture-power roles (e.g.
   Military's UAV) still get a learning signal. The primary metric is the team
-  return: the sum of infos["__common__"]["team_reward"] over an episode.
+  return: the sum of infos[agent_id]["team_reward"] (any agent) over an episode.
 - shorter episodes (max_steps): long horizons only add advantage-estimation noise.
 - prey are not trainable; they move only where the scenario sets prey_motion
   (Specialists: prey flee from the nearest predator).
@@ -93,4 +93,4 @@ def make_env(scenario, reward_mode=REWARD_MODE, render_mode=None, **overrides):
 
 def team_return(infos_per_step):
     """Episode team return from the per-step infos returned by env.step()."""
-    return sum(infos["__common__"]["team_reward"] for infos in infos_per_step)
+    return sum(next(iter(infos.values()))["team_reward"] for infos in infos_per_step)

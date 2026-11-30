@@ -5,7 +5,8 @@ import warnings
 
 import numpy as np
 import pytest
-from pettingzoo.test import parallel_api_test, parallel_seed_test
+from pettingzoo.test import api_test, parallel_api_test, parallel_seed_test
+from pettingzoo.utils.conversions import parallel_to_aec
 
 import gridhunt
 
@@ -20,7 +21,7 @@ def test_static_prey_never_move():
     start = {p: prey.position for p, prey in env.prey.items()}
     for _ in range(50):
         _, _, _, _, infos = env.step({a: STILL for a in env.possible_agents})
-        if not infos["__common__"]["captures"]:
+        if not next(iter(infos.values()))["captures"]:
             assert {p: prey.position for p, prey in env.prey.items()} == start
 
 
@@ -39,7 +40,7 @@ def test_fleeing_prey_never_move_closer_or_onto_predators():
     for _ in range(200):
         before = {p: (prey.position, _distance_to_predators(env, prey.position)) for p, prey in env.prey.items()}
         _, _, _, _, infos = env.step({a: STILL for a in env.possible_agents})  # predators stay put
-        captured = {c["prey"] for c in infos["__common__"]["captures"]}
+        captured = {c["prey"] for c in next(iter(infos.values()))["captures"]}
         predator_cells = {p.position for p in env.predators.values()}
         for prey_id, prey in env.prey.items():
             if prey_id in captured:
@@ -76,6 +77,7 @@ def test_communication_passes_pettingzoo_checks():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         parallel_api_test(gridhunt.make("GridHunt-Specialists-v0", communication=3), num_cycles=1100)
+        api_test(parallel_to_aec(gridhunt.make("GridHunt-Specialists-v0", communication=3)), num_cycles=300)
         parallel_seed_test(lambda: gridhunt.make("GridHunt-Specialists-v0", communication=3), num_cycles=300)
 
 
@@ -88,7 +90,7 @@ def test_messages_reach_every_agent_next_step():
         np.testing.assert_array_equal(obs[agent][-n_agents * vocab:], 0.0)
     # predator_0 stays still and says token 2; predator_1 moves up and says token 1
     obs, _, _, _, infos = env.step({"predator_0": STILL + 5 * 2, "predator_1": 1 + 5 * 1})
-    assert infos["__common__"]["messages"] == {"predator_0": 2, "predator_1": 1}
+    assert next(iter(infos.values()))["messages"] == {"predator_0": 2, "predator_1": 1}
     expected = np.array([0, 0, 1, 0, 1, 0], dtype=np.float32)
     for agent in env.possible_agents:
         np.testing.assert_array_equal(obs[agent][-n_agents * vocab:], expected)

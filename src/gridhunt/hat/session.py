@@ -324,7 +324,7 @@ class HumanSession:
                 break
             actions, sources, reaction_ms = choice
             observations, rewards, terminations, truncations, infos = self.env.step(actions)
-            common = infos.get("__common__", {})
+            common = next(iter(infos.values()), {})  # team information is in every agent's info
             team_reward = common.get("team_reward", sum(rewards.values()))
             captures = common.get("captures", [])
             self.team_return += team_reward

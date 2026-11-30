@@ -12,8 +12,8 @@ class CommunicationWrapper(ParallelEnv):
     encoded as a single action: action = move + num_moves * token. Every agent's
     next observation ends with all agents' tokens from that step (one one-hot block
     per agent, in possible_agents order; all zero after reset). The tokens are also
-    appended to state() so centralised critics see them, and are reported in
-    ``infos["__common__"]["messages"]``.
+    appended to state() so centralised critics see them, and are reported in every
+    agent's ``infos[agent_id]["messages"]``.
 
     Tokens have no meaning to the environment: any meaning must be learned. Moves
     0-4 are therefore still valid actions (token 0).
@@ -89,7 +89,8 @@ class CommunicationWrapper(ParallelEnv):
         for i, agent in enumerate(self.possible_agents):
             if agent in tokens:
                 self._messages[i, tokens[agent]] = 1.0
-        infos.setdefault("__common__", {})["messages"] = tokens
+        for info in infos.values():
+            info["messages"] = tokens
         return self._with_messages(observations), rewards, terminations, truncations, infos
 
     def state(self):

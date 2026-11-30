@@ -407,8 +407,9 @@ def evaluate(learner, make_env, episodes, seed_offset, greedy=False):
             batched = {a: obs[a][None].astype(np.float32) for a in learner.agents}
             actions, _ = learner.act(batched, greedy=greedy, generator=generator)
             obs, _, _, _, infos = env.step({a: int(actions[a][0]) for a in learner.agents})
-            total += infos["__common__"]["team_reward"]
-            for capture in infos["__common__"]["captures"]:
+            team = next(iter(infos.values()))  # team information is the same in every agent's info
+            total += team["team_reward"]
+            for capture in team["captures"]:
                 counts[capture["type"] + ("_toxic" if capture["toxic"] else "")] += 1
         returns.append(total)
         capture_counts.append(dict(counts))

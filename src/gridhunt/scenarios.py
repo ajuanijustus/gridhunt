@@ -171,11 +171,7 @@ class RaidScenario(GridHunt):
         prey_before = dict(self.prey)
         observations, rewards, terminations, truncations, infos = super().step(actions)
         captured_prey_ids = set(prey_before.keys()) - set(self.prey.keys())
-        
-        # Initialize __common__ key if not present (for shared environment-level info)
-        if "__common__" not in infos:
-            infos["__common__"] = {}
-        
+
         for prey_id in captured_prey_ids:
             prey_item = prey_before[prey_id]
             if prey_id not in self._traps_triggered:
@@ -195,12 +191,9 @@ class RaidScenario(GridHunt):
                 trap_penalty = prey_item.status.get("trap_penalty", 0)
                 for agent_in_game in self.possible_agents:
                     rewards[agent_in_game] += trap_penalty
-                infos["__common__"]["team_reward"] = (
-                    infos["__common__"].get("team_reward", 0.0) + trap_penalty
-                )
+                team_reward = next(iter(infos.values()))["team_reward"] + trap_penalty
+                self._add_shared_info(infos, team_reward=team_reward, **{f"{prey_id}_trap_triggered": True})
                 self.score += trap_penalty
-                # Store trap-triggered event in __common__ instead of top-level infos
-                infos["__common__"][f"{prey_id}_trap_triggered"] = True
         return observations, rewards, terminations, truncations, infos
 
 

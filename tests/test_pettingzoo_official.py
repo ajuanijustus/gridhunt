@@ -13,7 +13,8 @@ import warnings
 from pathlib import Path
 
 import pytest
-from pettingzoo.test import parallel_api_test, parallel_seed_test
+from pettingzoo.test import api_test, parallel_api_test, parallel_seed_test
+from pettingzoo.utils.conversions import parallel_to_aec
 
 import gridhunt
 from gridhunt import _BENCHMARKS
@@ -27,11 +28,29 @@ def _cycles(name):
     return gridhunt.make(name).max_steps + 50
 
 
+def _strict_infos():
+    """Ignore PettingZoo's style hints, but fail on infos that are not exactly one per agent."""
+    warnings.simplefilter("ignore")
+    warnings.filterwarnings("error", message=".*was not given.*")
+    warnings.filterwarnings("error", message=".*was given .* but was dead.*")
+
+
 @pytest.mark.parametrize("name", ENV_NAMES)
-def test_parallel_api(name):
+@pytest.mark.parametrize("use_action_mask", [False, True])
+def test_parallel_api(name, use_action_mask):
     with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        parallel_api_test(gridhunt.make(name), num_cycles=_cycles(name))
+        _strict_infos()
+        parallel_api_test(gridhunt.make(name, use_action_mask=use_action_mask), num_cycles=_cycles(name))
+
+
+@pytest.mark.parametrize("name", ENV_NAMES)
+@pytest.mark.parametrize("use_action_mask", [False, True])
+def test_aec_api_after_conversion(name, use_action_mask):
+    """Converted to PettingZoo's AEC API, every environment passes its AEC checks (which also
+    sample actions with ``infos[agent]["action_mask"]`` when it is there)."""
+    with warnings.catch_warnings():
+        _strict_infos()
+        api_test(parallel_to_aec(gridhunt.make(name, use_action_mask=use_action_mask)), num_cycles=_cycles(name))
 
 
 @pytest.mark.parametrize("name", ENV_NAMES)

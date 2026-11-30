@@ -13,6 +13,11 @@ entry and newly recorded references for the new version.
 One case was re-recorded before the first release: ``Military/encoders_coords``, when the
 optional ``action_mask`` encoder learned that the UAV ignores terrain. No registered
 configuration and no benchmark configuration changed.
+
+The references keep the info layout they were recorded with, where team information sat under
+an extra ``infos["__common__"]`` key. Before 1.0.0 it moved into every agent's info, which
+changes only where the values are reported; ``_legacy_infos`` puts them back for the digest, so
+the original references still check that nothing else changed.
 """
 
 import copy
@@ -132,6 +137,36 @@ def _feed(hasher, value):
         raise TypeError(f"cannot hash {type(value).__name__} in a trajectory")
 
 
+# Team information that every agent's info carries (Raid adds "<prey>_trap_triggered" keys too)
+_SHARED_INFO = ("prey_positions", "team_reward", "captures", "messages")
+
+
+def _legacy_infos(infos, reset):
+    """Infos in the layout the references were recorded with (see the module docstring).
+
+    Shared keys go back under ``"__common__"``, and action masks back to
+    ``infos["__common__"]["action_masks"]`` as float32 after steps only (they were not reported
+    after reset). Infos already in that layout are returned unchanged.
+    """
+    if "__common__" in infos:
+        return infos
+    legacy, common, masks = {}, {}, {}
+    for agent, info in infos.items():
+        own = {}
+        for key, value in info.items():
+            if key in _SHARED_INFO or key.endswith("_trap_triggered"):
+                common[key] = value
+            elif key == "action_mask":
+                masks[agent] = value.astype(np.float32)
+            else:
+                own[key] = value
+        legacy[agent] = own
+    if masks and not reset:
+        common["action_masks"] = masks
+    legacy["__common__"] = common
+    return legacy
+
+
 def _digest(*values):
     hasher = hashlib.sha256()
     for value in values:
@@ -159,14 +194,15 @@ def run_case(env, seed):
     """
     action_rng = random.Random(seed)
     observations, infos = env.reset(seed=seed)
-    digests = [_digest("reset", observations, infos, env.state())]
+    digests = [_digest("reset", observations, _legacy_infos(infos, reset=True), env.state())]
     for _ in range(STEPS):
         if not env.agents:
             observations, infos = env.reset()
-            digests.append(_digest("reset", observations, infos, env.state()))
+            digests.append(_digest("reset", observations, _legacy_infos(infos, reset=True), env.state()))
         actions = {agent: action_rng.randrange(int(env.action_space(agent).n)) for agent in env.agents}
         observations, rewards, terminations, truncations, infos = env.step(actions)
         digests.append(
-            _digest("step", actions, observations, rewards, terminations, truncations, infos, env.state())
+            _digest("step", actions, observations, rewards, terminations, truncations,
+                    _legacy_infos(infos, reset=False), env.state())
         )
     return digests

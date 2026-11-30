@@ -23,7 +23,7 @@ for a shorter run. Interrupted runs resume from their checkpoint.
 What a learner needs from GridHunt:
 
 - per-agent observations and rewards from `env.step`, or the team reward from
-  `infos["__common__"]["team_reward"]`;
+  `infos[agent]["team_reward"]` (the same in every agent's info);
 - the global state from `env.state()` for centralised critics;
 - `truncations`: episodes end only by the time limit, so bootstrap the value of the last state
   instead of treating it as terminal.
@@ -39,7 +39,7 @@ episode_return = 0.0
 while env.agents:
     actions = {agent: int(rng.integers(env.action_space(agent).n)) for agent in env.agents}
     observations, rewards, terminations, truncations, infos = env.step(actions)
-    episode_return += infos["__common__"]["team_reward"]
+    episode_return += infos["scout_0"]["team_reward"]
     state = env.state()          # input for a centralised critic
 print(episode_return)
 ```

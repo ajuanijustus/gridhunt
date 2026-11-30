@@ -41,9 +41,10 @@ while env.agents:
 - **Episodes** end by the time limit only (`truncations`), after `max_steps` steps.
 - **Rewards** are individual by default: a predator is rewarded for the captures it takes part in.
   With `reward_mode="team"` every predator receives the team reward instead.
-- **Infos** hold per-step team information in `infos["__common__"]`: `team_reward` (each capture
-  counted once), `captures` (one record per capture, with the prey's type and whether it was toxic)
-  and `prey_positions`.
+- **Infos** are one dictionary per agent, as PettingZoo expects. Each holds the step's team
+  information, the same for every agent: `team_reward` (each capture counted once), `captures`
+  (one record per capture, with the prey's type and whether it was toxic) and `prey_positions`.
+  An agent's own info also says what it captured this step (`capture` or `overcrowded_capture`).
 - **Global state** for centralised critics: `env.state()` and `env.state_space`.
 
 ## Changing a scenario

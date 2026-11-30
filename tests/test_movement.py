@@ -80,7 +80,7 @@ def test_land_and_sea_masks_keep_each_unit_on_its_side():
     assert env.action_mask("land_predator")[LEFT] == 0.0
     assert env.action_mask("sea_predator")[RIGHT] == 0.0
     _, _, _, _, infos = env.step({"land_predator": STILL, "sea_predator": STILL})
-    np.testing.assert_array_equal(infos["__common__"]["action_masks"]["land_predator"],
+    np.testing.assert_array_equal(infos["land_predator"]["action_mask"],
                                   env.action_mask("land_predator"))
 
 
