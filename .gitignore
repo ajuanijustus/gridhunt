@@ -32,7 +32,7 @@ slurm_logs/
 # Human-agent teaming session logs (may contain participant data)
 hat_logs/
 
-# Exported zoo models (published as release assets, not committed)
+# Exported zoo models and the Zenodo upload (published elsewhere, not committed)
 zoo_export/
 zenodo_upload/
 *.npz
