@@ -1,7 +1,8 @@
 """Package the benchmark runs (and optionally the exported zoo) for a Zenodo deposit.
 
 Checks that every (scenario, algorithm, seed) of the protocol finished with the protocol's
-budget and the current training settings, then writes to --out:
+budget and the current training settings, and that the runs reproduce the published
+per-scenario scores (results/summary/final_scores.csv), then writes to --out:
 
 - gridhunt-benchmark-runs.tar.gz: runs/<scenario>/<algo>/seed_<n>/ with final.json,
   progress.csv, evals.jsonl and (unless --no-models) model.pt, plus the reference scores and
@@ -11,7 +12,9 @@ budget and the current training settings, then writes to --out:
 - README.md, a description of the deposit for its Zenodo page;
 - SHA256SUMS for every file above.
 
-    python benchmark/package_runs.py --runs benchmark/results/marl --zoo zoo_export --out zenodo_upload
+    python benchmark/package_runs.py --runs benchmark/results/marl --check     # checks only, writes nothing
+    python benchmark/package_runs.py --runs benchmark/results/marl --out zenodo_upload
+    benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload  # on a cluster
 """
 
 import argparse
@@ -31,6 +34,8 @@ from protocol import SCENARIOS  # noqa: E402
 ALGORITHMS = ("ippo", "mappo", "happo")
 RUN_FILES = ("final.json", "progress.csv", "evals.jsonl")
 ARCHIVE = "gridhunt-benchmark-runs.tar.gz"
+SUMMARY = Path(__file__).parent / "results" / "summary" / "final_scores.csv"
+SOFTWARE_DOI = "10.5281/zenodo.24692919"
 
 
 def current_config():
@@ -60,6 +65,37 @@ def check_runs(runs, seeds, config):
                         problems.append(f"{run}: no {name}")
                 found.append(run)
     return found, problems
+
+
+def check_summary(runs_root, summary):
+    """Problems where the runs do not reproduce the published per-scenario seeds, mean and IQM.
+
+    Uses aggregate.py's own loading and IQM, so a match means these are the runs behind the
+    published tables (scores agree to 1e-9).
+    """
+    import csv
+
+    import numpy as np
+    from aggregate import iqm, load_runs
+
+    runs = load_runs(runs_root)
+    problems = []
+    with open(summary, newline="") as f:
+        for row in csv.DictReader(f):
+            key, label = (row["scenario"], row["algo"]), f"{row['scenario']}/{row['algo']}"
+            scores = np.array([run["score"] for run in runs.get(key, [])])
+            if len(scores) != int(row["seeds"]):
+                problems.append(f"{label}: {len(scores)} runs, the published table has {row['seeds']}")
+                continue
+            for name, value in (("mean", scores.mean()), ("iqm", iqm(scores))):
+                if not np.isclose(value, float(row[name]), rtol=1e-9, atol=1e-9):
+                    problems.append(f"{label}: {name} {value:.6f}, the published table has {float(row[name]):.6f}")
+    return problems
+
+
+def run_bytes(runs_found, models):
+    names = list(RUN_FILES) + (["model.pt"] if models else [])
+    return sum((run / name).stat().st_size for run in runs_found for name in names if (run / name).exists())
 
 
 def sha256(path):
@@ -124,7 +160,7 @@ def describe(runs_found, models, zoo_files, finals):
         "",
         "## License",
         "",
-        "CC BY 4.0. Please cite the GridHunt paper and this dataset.",
+        f"CC BY 4.0. Please cite GridHunt (doi:{SOFTWARE_DOI}) and this dataset.",
         "",
     ]
     return "\n".join(lines)
@@ -138,13 +174,31 @@ def main():
     parser.add_argument("--seeds", type=int, default=20)
     parser.add_argument("--no-models", action="store_true", help="leave out the model.pt files")
     parser.add_argument("--allow-incomplete", action="store_true", help="package even if runs are missing")
+    parser.add_argument("--check", action="store_true", help="only run the checks and report; write nothing")
+    parser.add_argument("--summary", type=Path, default=SUMMARY,
+                        help="published final_scores.csv the runs must reproduce")
+    parser.add_argument("--skip-summary-check", action="store_true",
+                        help="do not compare the runs with the published scores")
     args = parser.parse_args()
 
     runs_found, problems = check_runs(args.runs, range(args.seeds), current_config())
+    if not args.skip_summary_check:
+        problems += check_summary(args.runs, args.summary)
     if problems:
         print("\n".join(problems[:30]) + (f"\n... and {len(problems) - 30} more" if len(problems) > 30 else ""))
-        if not args.allow_incomplete:
-            sys.exit(f"{len(problems)} problems; fix them or pass --allow-incomplete")
+    if args.check:
+        expected = len(SCENARIOS) * len(ALGORITHMS) * args.seeds
+        print(f"{len(runs_found)} of {expected} runs found; "
+              f"{run_bytes(runs_found, True) / 1e9:.2f} GB with model.pt, "
+              f"{run_bytes(runs_found, False) / 1e9:.2f} GB without (before compression)")
+        if not args.skip_summary_check:
+            print(f"compared with {args.summary}")
+        if problems:
+            sys.exit(f"{len(problems)} problems")
+        print("ready to package")
+        return
+    if problems and not args.allow_incomplete:
+        sys.exit(f"{len(problems)} problems; fix them or pass --allow-incomplete")
     args.out.mkdir(parents=True, exist_ok=True)
     benchmark = Path(__file__).parent
 

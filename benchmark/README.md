@@ -180,8 +180,14 @@ tar -xzf gridhunt-benchmark-runs.tar.gz
 python benchmark/aggregate.py --results runs --out summary_check
 ```
 
-`package_runs.py` builds that deposit from a results folder, after checking that every run
-finished with the protocol's budget and the current training settings.
+`package_runs.py` builds that deposit from a results folder. It first checks that every run
+finished with the protocol's budget and the current training settings, and that the runs
+reproduce the published seeds, mean and IQM of every row of `final_scores.csv`:
+
+```bash
+python benchmark/package_runs.py --runs benchmark/results/marl --check     # report only, writes nothing
+benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload
+```
 
 ## Pretrained teams (gridhunt.zoo)
 

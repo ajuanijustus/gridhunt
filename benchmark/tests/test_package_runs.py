@@ -20,7 +20,7 @@ from protocol import SCENARIOS  # noqa: E402
 CONFIG = json.loads(json.dumps(dataclasses.asdict(PPOConfig())))
 
 
-def _fake_runs(root, seeds=1):
+def _fake_runs(root, seeds=1, returns=(1.0, 2.0)):
     for scenario, spec in SCENARIOS.items():
         for algo in ("ippo", "mappo", "happo"):
             for seed in range(seeds):
@@ -30,8 +30,9 @@ def _fake_runs(root, seeds=1):
                     "scenario": scenario, "algo": algo, "seed": seed, "budget": spec["budget"], "config": CONFIG,
                     "env_steps": spec["budget"], "slurm_job": "123", "git_commit": "abcdef1234567",
                     "python": "3.12", "torch": "2.5.1", "numpy": "2.4.4",
+                    "final_eval_returns": [r + seed for r in returns], "final_eval_captures": {},
                 }))
-                (run / "progress.csv").write_text("env_steps\n0\n")
+                (run / "progress.csv").write_text("env_steps,eval_return_mean\n0,0.0\n")
                 (run / "evals.jsonl").write_text("{}\n")
                 (run / "model.pt").write_bytes(b"weights")
                 (run / "checkpoint.pt").write_bytes(b"not packaged")
@@ -39,7 +40,7 @@ def _fake_runs(root, seeds=1):
 
 def _package(runs, out, *extra):
     return subprocess.run([sys.executable, str(BENCHMARK / "package_runs.py"), "--runs", str(runs), "--out", str(out),
-                           "--seeds", "1", *extra], capture_output=True, text=True)
+                           "--seeds", "1", "--skip-summary-check", *extra], capture_output=True, text=True)
 
 
 def test_complete_runs_are_packaged_with_checksums(tmp_path):
@@ -79,3 +80,39 @@ def test_missing_runs_or_other_budgets_stop_packaging(tmp_path):
     assert "missing" in result.stdout and "raid/mappo/seed_0" in result.stdout
     assert "budget 1" in result.stdout
     assert _package(runs, tmp_path / "out2", "--allow-incomplete").returncode == 0
+
+
+def test_check_reports_without_writing_anything(tmp_path):
+    runs, out = tmp_path / "runs", tmp_path / "out"
+    _fake_runs(runs)
+    result = _package(runs, out, "--check")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert f"{len(SCENARIOS) * 3} of {len(SCENARIOS) * 3} runs found" in result.stdout
+    assert "ready to package" in result.stdout
+    assert not out.exists()
+    (runs / "raid" / "ippo" / "seed_0" / "final.json").unlink()
+    result = _package(runs, out, "--check")
+    assert result.returncode != 0 and "missing" in result.stdout and not out.exists()
+
+
+def _summary(path, runs_mean):
+    rows = ["scenario,algo,seeds,mean,iqm"]
+    rows += [f"{scenario},{algo},2,{runs_mean},{runs_mean}" for scenario in SCENARIOS for algo in ("ippo", "mappo", "happo")]
+    path.write_text("\n".join(rows) + "\n")
+
+
+def test_runs_must_reproduce_the_published_scores(tmp_path):
+    runs, summary = tmp_path / "runs", tmp_path / "final_scores.csv"
+    _fake_runs(runs, seeds=2)  # seed 0 scores 1.5, seed 1 scores 2.5: mean and IQM 2.0
+
+    def check():
+        return subprocess.run([sys.executable, str(BENCHMARK / "package_runs.py"), "--runs", str(runs), "--seeds", "2",
+                               "--summary", str(summary), "--check"], capture_output=True, text=True)
+
+    _summary(summary, 2.0)
+    result = check()
+    assert result.returncode == 0, result.stdout + result.stderr
+    _summary(summary, 2.1)
+    result = check()
+    assert result.returncode != 0
+    assert "classic_stag/ippo: mean 2.000000, the published table has 2.100000" in result.stdout
