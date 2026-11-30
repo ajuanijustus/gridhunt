@@ -4,7 +4,7 @@
 [![Docs](https://github.com/ajuanijustus/gridhunt/actions/workflows/docs.yml/badge.svg)](https://ajuanijustus.github.io/gridhunt/)
 [![PyPI](https://img.shields.io/pypi/v/gridhunt)](https://pypi.org/project/gridhunt/)
 [![Python](https://img.shields.io/pypi/pyversions/gridhunt)](https://pypi.org/project/gridhunt/)
-[![PettingZoo](https://img.shields.io/badge/PettingZoo-1.27.0-blue)](https://pettingzoo.farama.org)
+[![PettingZoo](https://img.shields.io/badge/PettingZoo-1.28.0-blue)](https://pettingzoo.farama.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/ajuanijustus/gridhunt/blob/main/LICENSE)
 
 Heterogeneous, mixed-motive predator-prey environments for multi-agent reinforcement learning

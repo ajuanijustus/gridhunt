@@ -5,7 +5,7 @@ All notable changes to this project are documented here. The format follows
 [semantic versioning](https://semver.org/). Environment IDs carry their own version suffix
 (`-v0`), which increases whenever an environment's dynamics, rewards or observations change.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-11-30
 
 First public release.
 

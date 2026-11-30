@@ -9,15 +9,28 @@ authors:
   - given-names: "Chris"
     family-names: "Baber"
     affiliation: "University of Birmingham"
+    orcid: "https://orcid.org/0000-0002-1830-2272"
   - given-names: "Aditya"
     family-names: "Acharya"
     affiliation: "University of Birmingham"
+    orcid: "https://orcid.org/0000-0002-1392-8583"
   - given-names: "Leonardo"
     family-names: "Stella"
     affiliation: "University of Birmingham"
+    orcid: "https://orcid.org/0000-0002-2670-9873"
 version: 1.0.0
+date-released: "2026-11-30"
 license: MIT
 repository-code: "https://github.com/ajuanijustus/gridhunt"
+url: "https://ajuanijustus.github.io/gridhunt/"
+abstract: >-
+  GridHunt is a Python library of heterogeneous, mixed-motive predator-prey environments for
+  multi-agent reinforcement learning and human-agent teaming, with a PettingZoo ParallelEnv API.
+  Agents differ in capture power, vision, speed, terrain access and access to hidden information,
+  and each of its eight scenarios isolates one reason agents need each other. It includes IPPO,
+  MAPPO and HAPPO baselines over 20 seeds per scenario, pretrained teams that run without
+  PyTorch, and a toolkit for studies with people in or on the loop: keyboard control with
+  reaction times, AI teammates, questionnaires and per-participant logs.
 keywords:
   - multi-agent reinforcement learning
   - human-agent teaming
