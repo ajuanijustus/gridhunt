@@ -119,6 +119,31 @@ def _job_summary(jobs):
     return f"{len(jobs)} jobs, including {', '.join(jobs[:3])}"
 
 
+def _in_this_repository(commit):
+    import subprocess
+
+    try:
+        result = subprocess.run(["git", "cat-file", "-e", f"{commit}^{{commit}}"], cwd=Path(__file__).parent,
+                                capture_output=True)
+    except OSError:
+        return None  # no git: cannot tell
+    return result.returncode == 0
+
+
+def _commit_summary(commits):
+    """The commits the runs were trained at, saying so when they predate this repository."""
+    if not commits:
+        return "Git commit: not recorded"
+    label = "Git commit" if len(commits) == 1 else "Git commits"
+    shown = f"{label}: {', '.join(c[:10] for c in commits)}"
+    if all(_in_this_repository(c) is not False for c in commits):
+        return shown
+    return (f"{shown}, in the development repository the code lived in before "
+            "github.com/ajuanijustus/gridhunt. Every run's training settings match the public "
+            "`benchmark/marl/ppo.py` (checked by `package_runs.py`), and `tests/test_regression.py` "
+            "checks that the environments behave exactly as they did then.")
+
+
 def describe(runs_found, models, zoo_files, finals):
     jobs = sorted({f.get("slurm_job") for f in finals if f.get("slurm_job")})
     commits = sorted({f.get("git_commit") for f in finals if f.get("git_commit")})
@@ -167,7 +192,7 @@ def describe(runs_found, models, zoo_files, finals):
         "## Provenance",
         "",
         f"- SLURM jobs: {_job_summary(jobs)}",
-        f"- Git commits: {', '.join(c[:10] for c in commits) if commits else 'not recorded'}",
+        f"- {_commit_summary(commits)}",
         "- Python / PyTorch / NumPy: " + "; ".join(f"{p} / {t} / {n} ({count} runs)" for (p, t, n), count in
                                                    sorted(versions.items(), key=str)),
         "",

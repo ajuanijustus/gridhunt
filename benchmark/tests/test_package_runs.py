@@ -67,6 +67,8 @@ def test_complete_runs_are_packaged_with_checksums(tmp_path):
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
     readme = (out / "README.md").read_text()
     assert f"{len(SCENARIOS) * 3} runs" in readme and "123" in readme
+    # The fake runs' commit is not in this repository's history, so the description says where it was
+    assert "Git commit: abcdef1234, in the development repository" in readme
 
 
 def test_missing_runs_or_other_budgets_stop_packaging(tmp_path):
