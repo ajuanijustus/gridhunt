@@ -137,19 +137,19 @@ so its 50M-step runs need more than SLURM's usual 10-hour limit (the benchmark u
 
 1. **Cluster settings (once):** copy `benchmark/slurm/cluster.env.example` to
    `benchmark/slurm/cluster.env` and fill in the account, log folder, how to load conda and where
-   to create the environment. Every script is submitted through `benchmark/slurm/submit.sh`, which
+   to create the environment. Every script is submitted through `bash benchmark/slurm/submit.sh`, which
    adds these settings.
 2. **Environment (once):** creates the environment with the exact published versions and runs the
    test suites.
    ```bash
-   benchmark/slurm/submit.sh benchmark/slurm/setup_env.sh
+   bash benchmark/slurm/submit.sh benchmark/slurm/setup_env.sh
    ```
 3. **Runs:** `make_jobs.py` writes one command per run that has not finished yet, and refuses to
    reuse a finished run whose budget or training settings (`PPOConfig`) differ from the current
    ones, so stale runs cannot slip into the results.
    ```bash
    python benchmark/slurm/make_jobs.py --scenarios all --seeds 0-19 --out jobs.txt
-   benchmark/slurm/submit.sh --time=1-12:00:00 --array=1-$(wc -l < jobs.txt)%100 benchmark/slurm/run_array.sh jobs.txt
+   bash benchmark/slurm/submit.sh --time=1-12:00:00 --array=1-$(wc -l < jobs.txt)%100 benchmark/slurm/run_array.sh jobs.txt
    ```
    If tasks time out, run both commands again: finished runs are skipped and unfinished ones
    resume from their checkpoints.
@@ -186,7 +186,7 @@ reproduce the published seeds, mean and IQM of every row of `final_scores.csv`:
 
 ```bash
 python benchmark/package_runs.py --runs benchmark/results/marl --check     # report only, writes nothing
-benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload
+bash benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload
 ```
 
 ## Pretrained teams (gridhunt.zoo)
@@ -199,7 +199,7 @@ and a sampled mean within 4 standard errors of the recorded score.
 
 ```bash
 python benchmark/export_zoo.py --runs benchmark/results/marl --out zoo_export
-benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl zoo_export   # on a cluster
+bash benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl zoo_export   # on a cluster
 ```
 
 It writes the `.npz` files, `registry.json` (copied to `src/gridhunt/zoo/registry.json`) and

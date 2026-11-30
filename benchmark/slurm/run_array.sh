@@ -2,7 +2,7 @@
 # SLURM array job: task N runs line N of the jobs file from make_jobs.py. Submit from the
 # repository root through submit.sh, which adds the cluster's account and log settings:
 #
-#   benchmark/slurm/submit.sh --time=1-12:00:00 --array=1-$(wc -l < jobs.txt)%100 benchmark/slurm/run_array.sh jobs.txt
+#   bash benchmark/slurm/submit.sh --time=1-12:00:00 --array=1-$(wc -l < jobs.txt)%100 benchmark/slurm/run_array.sh jobs.txt
 #
 # Each task trains one (scenario, algorithm, seed) on one CPU. Runs checkpoint as they go, so a
 # task that hits the time limit resumes when make_jobs.py lists it again.

@@ -2,9 +2,9 @@
 # Submit a benchmark SLURM script with this cluster's settings (benchmark/slurm/cluster.env).
 # Run from the repository root; any sbatch options go before the script:
 #
-#   benchmark/slurm/submit.sh benchmark/slurm/setup_env.sh
-#   benchmark/slurm/submit.sh --time=1-12:00:00 --array=1-720%100 benchmark/slurm/run_array.sh jobs.txt
-#   benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl zoo_export
+#   bash benchmark/slurm/submit.sh benchmark/slurm/setup_env.sh
+#   bash benchmark/slurm/submit.sh --time=1-12:00:00 --array=1-720%100 benchmark/slurm/run_array.sh jobs.txt
+#   bash benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl zoo_export
 
 set -e
 CONFIG="benchmark/slurm/cluster.env"

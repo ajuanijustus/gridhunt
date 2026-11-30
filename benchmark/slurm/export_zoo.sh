@@ -2,7 +2,7 @@
 # Export the trained teams for gridhunt.zoo and check them (see benchmark/export_zoo.py).
 # Submit from the repository root through submit.sh:
 #
-#   benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl zoo_export
+#   bash benchmark/slurm/submit.sh benchmark/slurm/export_zoo.sh benchmark/results/marl zoo_export
 
 #SBATCH --job-name=gridhunt-zoo
 #SBATCH --time=0-03:00:00  # days-hours:minutes:seconds

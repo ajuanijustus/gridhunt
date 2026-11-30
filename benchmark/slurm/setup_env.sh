@@ -3,7 +3,7 @@
 # produced the published results (benchmark/requirements.txt), then run the test suites.
 # Submit from the repository root through submit.sh:
 #
-#   benchmark/slurm/submit.sh benchmark/slurm/setup_env.sh
+#   bash benchmark/slurm/submit.sh benchmark/slurm/setup_env.sh
 
 #SBATCH --job-name=gridhunt-setup
 #SBATCH --time=0-01:00:00  # days-hours:minutes:seconds

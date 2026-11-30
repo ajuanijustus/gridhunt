@@ -2,8 +2,8 @@
 # Check the benchmark runs and package them for the Zenodo deposit (see benchmark/package_runs.py).
 # Submit from the repository root through submit.sh; extra arguments go to package_runs.py:
 #
-#   benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload
-#   benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload --no-models
+#   bash benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload
+#   bash benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload --no-models
 
 #SBATCH --job-name=gridhunt-package
 #SBATCH --time=0-04:00:00  # days-hours:minutes:seconds

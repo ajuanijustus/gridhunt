@@ -14,7 +14,7 @@ per-scenario scores (results/summary/final_scores.csv), then writes to --out:
 
     python benchmark/package_runs.py --runs benchmark/results/marl --check     # checks only, writes nothing
     python benchmark/package_runs.py --runs benchmark/results/marl --out zenodo_upload
-    benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload  # on a cluster
+    bash benchmark/slurm/submit.sh benchmark/slurm/package_runs.sh benchmark/results/marl zenodo_upload  # on a cluster
 """
 
 import argparse
