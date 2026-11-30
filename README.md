@@ -6,6 +6,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/gridhunt)](https://pypi.org/project/gridhunt/)
 [![PettingZoo](https://img.shields.io/badge/PettingZoo-1.28.0-blue)](https://pettingzoo.farama.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/ajuanijustus/gridhunt/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24692919.svg)](https://doi.org/10.5281/zenodo.24692919)
 
 Heterogeneous, mixed-motive predator-prey environments for multi-agent reinforcement learning
 and human-agent teaming, with a [PettingZoo](https://pettingzoo.farama.org) `ParallelEnv` API.
@@ -118,7 +119,10 @@ headless with `--dry-run`.
 
 ## Citing
 
-If you use GridHunt, please cite it; see [`CITATION.cff`](https://github.com/ajuanijustus/gridhunt/blob/main/CITATION.cff).
+If you use GridHunt, please cite it:
+[doi:10.5281/zenodo.24692919](https://doi.org/10.5281/zenodo.24692919) covers all versions, and
+Zenodo also has a DOI for each release. See
+[`CITATION.cff`](https://github.com/ajuanijustus/gridhunt/blob/main/CITATION.cff) for the details.
 
 ## License
 
