@@ -34,6 +34,7 @@ hat_logs/
 
 # Exported zoo models (published as release assets, not committed)
 zoo_export/
+zenodo_upload/
 *.npz
 
 # Per-cluster SLURM settings (see benchmark/slurm/cluster.env.example)
