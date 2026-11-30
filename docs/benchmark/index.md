@@ -82,4 +82,5 @@ IQM of the evaluation score over training, with 95% bootstrap intervals.
 The repository's
 [`benchmark/README.md`](https://github.com/ajuanijustus/gridhunt/blob/main/benchmark/README.md)
 explains how to train a single run, run the full sweep on a SLURM cluster, and rebuild every table
-from the archived runs.
+from the archived runs. All 720 runs (evaluations, training curves and final weights) are on
+Zenodo: [doi:10.5281/zenodo.24694964](https://doi.org/10.5281/zenodo.24694964).

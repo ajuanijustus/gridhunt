@@ -16,3 +16,15 @@ citation details; GitHub's "Cite this repository" button turns it into BibTeX or
   doi    = {10.5281/zenodo.24692919},
 }
 ```
+
+If you use the benchmark runs themselves (the evaluations, training curves or trained weights),
+please also cite the dataset:
+
+```bibtex
+@dataset{gridhunt_benchmark_runs,
+  title  = {GridHunt benchmark runs: IPPO, MAPPO and HAPPO, 20 seeds per configuration},
+  author = {Justus, Aju Ani and Baber, Chris and Acharya, Aditya and Stella, Leonardo},
+  year   = {2026},
+  doi    = {10.5281/zenodo.24694964},
+}
+```

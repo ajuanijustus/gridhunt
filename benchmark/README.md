@@ -171,11 +171,13 @@ scenario was still improving at the end of the pilot.
 ### From the published runs
 
 The 720 runs (evaluations, training curves and final weights) are archived on Zenodo as
-`gridhunt-benchmark-runs.tar.gz`. The zoo models are not part of that deposit: they are on the
+`gridhunt-benchmark-runs.tar.gz` ([doi:10.5281/zenodo.24694964](https://doi.org/10.5281/zenodo.24694964), 2.9 GB, with a `SHA256SUMS`
+file). The zoo models are not part of that deposit: they are on the
 [`zoo-v1`](https://github.com/ajuanijustus/gridhunt/releases/tag/zoo-v1) GitHub release (see below).
 To rebuild the tables from the runs:
 
 ```bash
+sha256sum -c SHA256SUMS            # macOS: shasum -a 256 -c SHA256SUMS
 tar -xzf gridhunt-benchmark-runs.tar.gz
 python benchmark/aggregate.py --results runs --out summary_check
 ```
