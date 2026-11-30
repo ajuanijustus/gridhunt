@@ -106,6 +106,19 @@ def sha256(path):
     return digest.hexdigest()
 
 
+def _job_summary(jobs):
+    """Job ids in a few words: every array task has its own SLURM_JOB_ID, so 720 runs carry
+    hundreds of ids; list a handful in full, otherwise give the count and range."""
+    if not jobs:
+        return "not recorded"
+    if len(jobs) <= 5:
+        return ", ".join(jobs)
+    numeric = sorted(int(job) for job in jobs if job.isdigit())
+    if len(numeric) == len(jobs):
+        return f"{len(jobs)} jobs, ids {numeric[0]} to {numeric[-1]}"
+    return f"{len(jobs)} jobs, including {', '.join(jobs[:3])}"
+
+
 def describe(runs_found, models, zoo_files, finals):
     jobs = sorted({f.get("slurm_job") for f in finals if f.get("slurm_job")})
     commits = sorted({f.get("git_commit") for f in finals if f.get("git_commit")})
@@ -153,7 +166,7 @@ def describe(runs_found, models, zoo_files, finals):
         "",
         "## Provenance",
         "",
-        f"- SLURM jobs: {', '.join(jobs) if jobs else 'not recorded'}",
+        f"- SLURM jobs: {_job_summary(jobs)}",
         f"- Git commits: {', '.join(c[:10] for c in commits) if commits else 'not recorded'}",
         "- Python / PyTorch / NumPy: " + "; ".join(f"{p} / {t} / {n} ({count} runs)" for (p, t, n), count in
                                                    sorted(versions.items(), key=str)),
